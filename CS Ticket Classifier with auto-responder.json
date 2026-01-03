@@ -1,0 +1,426 @@
+{
+  "name": "CS Ticket Classifier with auto-responder",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1104,
+        32
+      ],
+      "id": "eb5ddca2-7f53-4948-a5f8-f5524b177c56",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "63SXXsrqjM7K9HYX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7ac1b8a-fbb8-4fe3-861e-7f78ad0beb8b",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "videos141990@gmail.com",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -960,
+        32
+      ],
+      "id": "cf35ade2-6db4-4b93-a39c-f154b7fadd64",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_1918757923276866092"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -736,
+        -64
+      ],
+      "id": "fd253514-dd83-4f32-a6f8-4623d0eaf90c",
+      "name": "Add label to message",
+      "webhookId": "3effe67f-f3bf-4ed7-a2fe-e287326afd60",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "63SXXsrqjM7K9HYX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify this support message {{ $('Gmail Trigger').item.json.text }} \nRespond kindly and professionnaly to the customer \nReturn :\n-Topic\n-Urgency (low/med/high)\n-suggested response\n\nraw json data as an input, no markdown or string\n\n\n",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Classify this support message {{ $('Gmail Trigger').item.json.text }} \nRespond kindly and professionnaly to the customer \nReturn :\n-Topic\n-Urgency (low/med/high)\n-suggested response\n\nraw json data as an input, no markdown or string\n\nEnsure your response is a COMPLETE and VALID JSON object. do not truncate the output.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        -560,
+        32
+      ],
+      "id": "6dc39398-21f2-4a3e-82af-cee0f419449a",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "google/gemma-3-27b-it:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        288
+      ],
+      "id": "10feaa5b-81c2-422b-bb13-0218217a5c44",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpj4I3sdwwUFZxgZ",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "INBOX"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -752,
+        -256
+      ],
+      "id": "2f1f205d-f424-4e11-bf1a-7b67436cdea0",
+      "name": "Remove label from message",
+      "webhookId": "40ecb024-3896-490e-ab2b-13c097774a47",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "63SXXsrqjM7K9HYX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1RrBLE7q47RA8yjszUZYP6BJkP4tthP9ByxBX9mbF3X0",
+          "mode": "list",
+          "cachedResultName": "N8n- CS ticket classification",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RrBLE7q47RA8yjszUZYP6BJkP4tthP9ByxBX9mbF3X0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RrBLE7q47RA8yjszUZYP6BJkP4tthP9ByxBX9mbF3X0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $('Gmail Trigger').item.json.date }}",
+            "Topic": "={{ $json.output.topic }}",
+            "Urgency": "={{ $json.output.urgency }}",
+            "Response": "={{ $json.output.suggested_response }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Response",
+              "displayName": "Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -208,
+        32
+      ],
+      "id": "a0f8d556-e7ed-4066-85d8-6f20729c08c1",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZjlXHJ4cJdrv7kSD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"topic\": \"...\",\n  \"urgency\": \"high\",\n  \"suggested_response\": \"...\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -432,
+        240
+      ],
+      "id": "91d26298-92cd-4fea-8418-eeda9c859703",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "={{ $json.Response }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        32
+      ],
+      "id": "bb7d3524-e243-4070-bc2c-7035cad22116",
+      "name": "Reply to a message",
+      "webhookId": "a20ad59d-fb74-4d5e-8bc6-8433352712ba",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "63SXXsrqjM7K9HYX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=New Ticket From  {{ $('Gmail Trigger').item.json.headers.from }}\nTopic :{{ $('Append row in sheet').item.json.Topic }}\nUrgency : {{ $('Append row in sheet').item.json.Urgency }}\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        208,
+        32
+      ],
+      "id": "fc87b61f-3f64-4cb8-814b-b8998609b6dc",
+      "name": "Send a message",
+      "webhookId": "dfa05923-0032-480f-9e66-1eca726b4c0e",
+      "credentials": {
+        "slackApi": {
+          "id": "Q9Koe22GUrITwkMi",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Remove label from message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label to message": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove label from message": {
+      "main": [
+        [
+          {
+            "node": "Add label to message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to a message": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "9ba5450d-c193-4a2e-8ed8-8372e8cc3a09",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d79cce8be1fb0f3f187382f386538224d2366f0fdeca197b66b58b1c72497e8c"
+  },
+  "id": "IdJjgTkUaANYz0LX",
+  "tags": []
+}
